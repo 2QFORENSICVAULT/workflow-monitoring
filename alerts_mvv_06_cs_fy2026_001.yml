@@ -1,0 +1,32 @@
+groups:
+  - name: mvv_06_cs_fy2026_001_telemetry_and_plg
+    rules:
+      - alert: Mvv06EndToEndLatencyP99Critical
+        expr: |
+          histogram_quantile(
+            0.99,
+            sum by (le) (rate(ingest_to_worm_commit_seconds_bucket{docket="MVV-06-CS-FY2026-001"}[5m]))
+          ) > 5
+        for: 5m
+        labels:
+          docket: MVV-06-CS-FY2026-001
+          sequence: MDS-MOD-2026-CCSA
+          severity: critical
+        annotations:
+          summary: "End-to-end ingestion-to-WORM p99 latency exceeded threshold"
+          description: "Docket MVV-06-CS-FY2026-001 p99 latency is above 5s during Dec 3 - Dec 9, 2026 corridor window."
+
+      - alert: Mvv06PlgTimeToFirstEventP95High
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(plg_time_to_first_event_seconds_bucket{docket="MVV-06-CS-FY2026-001"}[10m]))
+          ) > 60
+        for: 10m
+        labels:
+          docket: MVV-06-CS-FY2026-001
+          sequence: MDS-MOD-2026-CCSA
+          severity: warning
+        annotations:
+          summary: "60s PLG time-to-first-event p95 exceeded 60 seconds"
+          description: "PLG onboarding to first confirmed event p95 exceeded 60s for docket MVV-06-CS-FY2026-001."

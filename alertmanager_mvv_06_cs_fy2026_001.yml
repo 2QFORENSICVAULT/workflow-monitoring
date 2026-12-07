@@ -1,0 +1,38 @@
+global:
+  resolve_timeout: 5m
+
+time_intervals:
+  - name: est_and_la_corridor_sync
+    time_intervals:
+      - times:
+          - start_time: '08:00'
+            end_time: '20:00'
+        location: 'America/New_York'
+      - times:
+          - start_time: '05:00'
+            end_time: '17:00'
+        location: 'America/Los_Angeles'
+
+route:
+  receiver: default-audit-webhook
+  group_by: ['alertname', 'docket', 'severity']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - receiver: mvv06-critical-est-la-dual-page
+      matchers:
+        - docket="MVV-06-CS-FY2026-001"
+        - severity="critical"
+      active_time_intervals:
+        - est_and_la_corridor_sync
+
+receivers:
+  - name: default-audit-webhook
+    webhook_configs:
+      - url: 'http://127.0.0.1:9095/webhook/default'
+        send_resolved: true
+  - name: mvv06-critical-est-la-dual-page
+    webhook_configs:
+      - url: 'http://127.0.0.1:9095/webhook/mvv06-critical'
+        send_resolved: true
